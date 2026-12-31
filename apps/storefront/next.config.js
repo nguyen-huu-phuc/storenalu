@@ -8,6 +8,7 @@ checkEnvVariables()
 const nextConfig = {
   reactStrictMode: true,
   agentRules: false,
+  allowedDevOrigins: ["192.168.1.44", "127.0.0.1"],
   async headers() {
     return [
       {
@@ -49,6 +50,15 @@ const nextConfig = {
       {
         protocol: "http",
         hostname: "localhost",
+      },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+      },
+      {
+        protocol: "http",
+        hostname: "192.168.1.44",
+        port: "9000",
       },
       {
         protocol: "https",

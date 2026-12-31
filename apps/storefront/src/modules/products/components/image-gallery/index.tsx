@@ -5,6 +5,7 @@ import { HttpTypes } from "@medusajs/types"
 import { clx, IconButton } from "@medusajs/ui"
 import Image from "next/image"
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { getMediaUrl } from "@/lib/util/media"
 
 type ImageGalleryProps = {
   product: HttpTypes.StoreProduct
@@ -80,7 +81,7 @@ const ImageGallery = ({ product }: ImageGalleryProps) => {
         <div className="flex p-48">
           {!!selectedImage.url && (
             <Image
-              src={selectedImage.url}
+              src={getMediaUrl(selectedImage.url) as string}
               priority
               className="absolute inset-0 rounded-rounded p-20 overflow-visible object-contain"
               alt={(selectedImage.metadata?.alt as string) || product.title}
@@ -121,7 +122,7 @@ const ImageGallery = ({ product }: ImageGalleryProps) => {
               aria-label={`Show image ${index + 1}`}
             >
               <Image
-                src={image.url}
+                src={getMediaUrl(image.url) as string}
                 alt={(image.metadata?.alt as string) || ""}
                 height={32}
                 width={32}

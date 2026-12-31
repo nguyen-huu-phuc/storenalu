@@ -3,6 +3,7 @@ import Image from "next/image"
 import React from "react"
 
 import PlaceholderImage from "@/modules/common/icons/placeholder-image"
+import { getMediaUrl } from "@/lib/util/media"
 
 type ThumbnailProps = {
   thumbnail?: string | null
@@ -26,7 +27,7 @@ const Thumbnail: React.FC<ThumbnailProps> = ({
   type,
   alt = "",
 }) => {
-  const initialImage = thumbnail || images?.[0]?.url
+  const initialImage = getMediaUrl(thumbnail || images?.[0]?.url) || undefined
 
   return (
     <div

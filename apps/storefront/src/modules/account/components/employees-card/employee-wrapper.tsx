@@ -1,6 +1,7 @@
 import { retrieveCustomer } from "@/lib/data/customer"
 import { listOrders } from "@/lib/data/orders"
 import Employee from "@/modules/account/components/employees-card/employee"
+import { HttpTypes } from "@medusajs/types"
 import { QueryCompany, QueryEmployee } from "@/types"
 
 const EmployeeWrapper = async ({
@@ -12,7 +13,7 @@ const EmployeeWrapper = async ({
 }) => {
   const customer = await retrieveCustomer()
   const customerOrders = await listOrders()
-  const orderIds = customerOrders.map((order) => order.id)
+  const orderIds = customerOrders.map((order: HttpTypes.StoreOrder) => order.id)
 
   const orders =
     orderIds.length > 0

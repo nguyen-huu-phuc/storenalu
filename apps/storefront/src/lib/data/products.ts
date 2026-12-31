@@ -3,6 +3,7 @@
 import { sdk } from "@/lib/config"
 import { getAuthHeaders, getCacheOptions } from "@/lib/data/cookies"
 import { getRegion } from "@/lib/data/regions"
+import { getMediaUrl } from "@/lib/util/media"
 import { sortProducts } from "@/lib/util/sort-products"
 import { SortOptions } from "@/modules/store/components/refinement-list/sort-products"
 import { HttpTypes } from "@medusajs/types"
@@ -35,7 +36,9 @@ export const getProductsById = async ({
       headers,
       next,
     })
-    .then(({ products }) => products)
+    .then(({ products }) =>
+      products.map((p) => normalizeProductMedia(p))
+    )
 }
 
 export const getProductByHandle = async (handle: string, regionId: string) => {
@@ -60,7 +63,7 @@ export const getProductByHandle = async (handle: string, regionId: string) => {
       headers,
       next,
     })
-    .then(({ products }) => products[0])
+    .then(({ products }) => normalizeProductMedia(products[0]))
 }
 
 export const listProducts = async ({
@@ -120,7 +123,7 @@ export const listProducts = async ({
 
       return {
         response: {
-          products,
+          products: products.map((p) => normalizeProductMedia(p)),
           count,
         },
         nextPage: nextPage,
@@ -133,6 +136,18 @@ export const listProducts = async ({
  * This will fetch 100 products to the Next.js cache and sort them based on the sortBy parameter.
  * It will then return the paginated products based on the page and limit parameters.
  */
+function normalizeProductMedia(product: HttpTypes.StoreProduct): HttpTypes.StoreProduct {
+  if (!product) return product
+  return {
+    ...product,
+    thumbnail: getMediaUrl(product.thumbnail) ?? product.thumbnail,
+    images: product.images?.map((img) => ({
+      ...img,
+      url: getMediaUrl(img.url) ?? img.url,
+    })) ?? null,
+  }
+}
+
 export const listProductsWithSort = async ({
   page = 0,
   queryParams,

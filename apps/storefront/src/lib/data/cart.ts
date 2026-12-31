@@ -16,6 +16,7 @@ import {
   removeCartId,
   setCartId,
 } from "./cookies"
+import { getMediaUrl } from "@/lib/util/media"
 import { retrieveCustomer } from "./customer"
 import { getRegion } from "./regions"
 
@@ -46,7 +47,33 @@ export async function retrieveCart(id?: string) {
       next,
     })
     .then(({ cart }) => {
-      return cart as B2BCart
+      return {
+        ...cart,
+        items: cart.items?.map((item) => ({
+          ...item,
+          thumbnail: getMediaUrl(item.thumbnail) ?? item.thumbnail,
+          product: item.product
+            ? {
+                ...item.product,
+                thumbnail:
+                  getMediaUrl(item.product.thumbnail) ?? item.product.thumbnail,
+              }
+            : item.product,
+          variant: item.variant
+            ? {
+                ...item.variant,
+                product: item.variant.product
+                  ? {
+                      ...item.variant.product,
+                      thumbnail:
+                        getMediaUrl(item.variant.product.thumbnail) ??
+                        item.variant.product.thumbnail,
+                    }
+                  : item.variant.product,
+              }
+            : item.variant,
+        })),
+      } as B2BCart
     })
     .catch(() => {
       return null

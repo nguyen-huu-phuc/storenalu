@@ -3,6 +3,7 @@
 import { sdk } from "@/lib/config"
 import { getAuthHeaders, getCacheOptions } from "@/lib/data/cookies"
 import medusaError from "@/lib/util/medusa-error"
+import { getMediaUrl } from "@/lib/util/media"
 import { HttpTypes } from "@medusajs/types"
 
 export const retrieveOrder = async (id: string) => {
@@ -24,7 +25,33 @@ export const retrieveOrder = async (id: string) => {
       headers,
       next,
     })
-    .then(({ order }) => order)
+    .then(({ order }) => ({
+      ...order,
+      items: order.items?.map((item) => ({
+        ...item,
+        thumbnail: getMediaUrl(item.thumbnail) ?? item.thumbnail,
+        product: item.product
+          ? {
+              ...item.product,
+              thumbnail:
+                getMediaUrl(item.product.thumbnail) ?? item.product.thumbnail,
+            }
+          : item.product,
+        variant: item.variant
+          ? {
+              ...item.variant,
+              product: item.variant.product
+                ? {
+                    ...item.variant.product,
+                    thumbnail:
+                      getMediaUrl(item.variant.product.thumbnail) ??
+                      item.variant.product.thumbnail,
+                  }
+                : item.variant.product,
+            }
+          : item.variant,
+      })),
+    }) as HttpTypes.StoreOrder)
     .catch((err) => medusaError(err))
 }
 
@@ -54,6 +81,32 @@ export const listOrders = async (
       headers,
       next,
     })
-    .then(({ orders }) => orders)
+    .then(({ orders }) => orders.map((order) => ({
+      ...order,
+      items: order.items?.map((item) => ({
+        ...item,
+        thumbnail: getMediaUrl(item.thumbnail) ?? item.thumbnail,
+        product: item.product
+          ? {
+              ...item.product,
+              thumbnail:
+                getMediaUrl(item.product.thumbnail) ?? item.product.thumbnail,
+            }
+          : item.product,
+        variant: item.variant
+          ? {
+              ...item.variant,
+              product: item.variant.product
+                ? {
+                    ...item.variant.product,
+                    thumbnail:
+                      getMediaUrl(item.variant.product.thumbnail) ??
+                      item.variant.product.thumbnail,
+                  }
+                : item.variant.product,
+            }
+          : item.variant,
+      })),
+    })) as HttpTypes.StoreOrder[])
     .catch((err) => medusaError(err))
 }
